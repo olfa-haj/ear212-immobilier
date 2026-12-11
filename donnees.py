@@ -89,7 +89,10 @@ def nettoyer_df(df):
 
     # 5. Compter les types de locaux par mutation (AVANT le filtre surface/prix)
     df["est_logement"] = df["type_local"].isin(["Appartement", "Maison"])
-    df["est_autre"] = ~df["type_local"].isin(
+    # Un local compté comme "autre" doit avoir un type_local renseigné
+    # et ne pas être Appartement, Maison ou Dépendance (ex. parcelle de terrain
+    # sans type_local n'est pas un local indésirable).
+    df["est_autre"] = df["type_local"].notna() & ~df["type_local"].isin(
         ["Appartement", "Maison", "Dépendance"]
     )
 

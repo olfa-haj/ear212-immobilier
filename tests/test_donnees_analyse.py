@@ -131,6 +131,25 @@ class TestNettoyerDf:
         lignes_m1 = result[result["id_unique"] == "75_M1"]
         assert len(lignes_m1) == 1
 
+    def test_vente_avec_parcelle_sans_type_local_gardee(self):
+        """Une mutation avec 1 Maison + 1 ligne sans type_local (jardin) est
+        gardée : une parcelle vide n'est pas un 'autre local' indésirable."""
+        df = _d().copy()
+        # M400 : une maison + une parcelle sans type_local
+        parcelle = pd.DataFrame({
+            "id_mutation":        ["M400", "M400"],
+            "code_departement":   ["75", "75"],
+            "nature_mutation":    ["Vente", "Vente"],
+            "valeur_fonciere":    [250_000, 0],
+            "code_commune":       ["1", "1"],
+            "nom_commune":        ["Alpha", "Alpha"],
+            "type_local":         ["Maison", None],
+            "surface_reelle_bati": [90, None],
+        })
+        df = pd.concat([df, parcelle], ignore_index=True)
+        result = nettoyer_df(df)
+        assert "75_M400" in result["id_unique"].values
+
 
 # ── Tests : analyse (calculer_prix_m2) ───────────────────────────────────────
 
