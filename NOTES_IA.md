@@ -7,3 +7,12 @@
 ## Étape 0 : mise en place
 - Ce qui a marché : création du dépôt GitHub et publication depuis VS Code (bouton « Publish to GitHub »).
 - Ce qu'il a fallu corriger : le dossier était en « Restricted Mode » (il a fallu lui faire confiance) ; la connexion à GitHub a échoué une première fois (erreur 127.0.0.1), il a suffi de relancer la publication.
+
+## Étape 0 bis : configuration de l'agent (11 décembre)
+- Ce qui a marché : j'ai configuré l'agent de VS Code avec le fichier JSON et la clé OpenRouter envoyés par mon enseignant. Le groupe OpenRouter est apparu avec 4 modèles (DeepSeek V4 Flash, GPT-6 Luna, Qwen 3.7 Flash, Claude Haiku 4.5). Pour vérifier, j'ai demandé à DeepSeek la version de Python : il a répondu « Python 3.15.2 » sans erreur, donc la clé fonctionne.
+- Ce qu'il a fallu corriger : le chat utilisait par défaut « Copilot Fusion », un modèle de GitHub, et DeepSeek n'apparaissait pas dans la liste. Avec l'aide de Claude, j'ai compris qu'une mise à jour récente de VS Code met le mode Copilot par défaut : il faut cliquer sur l'icône ✧ (mode « Local ») pour voir les modèles OpenRouter. Désormais, avant chaque nouvelle conversation, je vérifie que DeepSeek V4 Flash est bien sélectionné. Autres petits blocages : VS Code s'est rouvert sans mon dossier après une mise à jour (il a suffi de le rouvrir depuis « Recent »), et la roue dentée pour ajouter la clé n'apparaît qu'en passant la souris sur la ligne OpenRouter.
+
+## Étape 1 : top 10 des communes les plus chères (11 décembre)
+- Ce qui a marché : j'ai donné à DeepSeek V4 Flash une demande détaillée (objectif, données, règles de nettoyage, organisation en fichiers, résultat attendu). L'agent a créé donnees.py, analyse.py et main.py, téléchargé les 8 fichiers DVF 2024 et lancé le programme. Le résultat est cohérent : Paris 6e (14 382 €/m²) et Paris 7e (13 680 €/m²) sont en tête, comme attendu, et le top 10 est entièrement parisien.
+- Ce qu'il a fallu corriger : la commande « python » n'existait pas dans le terminal de l'agent (erreur « python: command not found ») ; l'agent l'a vu et s'est corrigé seul en utilisant .venv/bin/python. J'ai lu chaque commande avant de l'autoriser.
+- Mes choix : prix médian plutôt que moyenne, une vente = un seul logement (les achats groupés sont écartés), bornes contre les valeurs aberrantes (9 à 500 m², 1 000 à 30 000 €/m²), au moins 10 ventes par commune.
