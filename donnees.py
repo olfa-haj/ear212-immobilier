@@ -26,6 +26,9 @@ COLONNES = [
 
 DTYPES = {"code_commune": str}
 
+# Communes absorbées par une fusion : {ancien code: (nouveau code, nouveau nom)}
+FUSIONS_COMMUNES = {"93059": ("93066", "Saint-Denis")}
+
 
 # --- Téléchargement atomique -------------------------------------------------
 def telecharger():
@@ -108,6 +111,39 @@ def nettoyer_df(df):
     # 8. Appliquer les filtres de prix et surface
     df = df[(df["valeur_fonciere"] > 0) & (df["surface_reelle_bati"] > 0)]
 
+    return df
+
+
+def rattacher_communes_fusionnees(df, fusions=None):
+    """Rattache les ventes des communes fusionnées à leur commune d'accueil.
+
+    Pierrefitte-sur-Seine (93059) a fusionné avec Saint-Denis (93066) le
+    1er janvier 2025 : ses ventes 2024 doivent être comptées avec celles de
+    Saint-Denis, sinon elles forment une commune sans contour sur la carte.
+
+    Paramètres
+    ----------
+    df : DataFrame
+        Ventes nettoyées, avec les colonnes code_commune et nom_commune.
+    fusions : dict, optional
+        ``{ancien_code: (nouveau_code, nouveau_nom)}``. Par défaut
+        :data:`FUSIONS_COMMUNES`.
+
+    Retour
+    ------
+    DataFrame
+        Copie du DataFrame avec les codes et noms remplacés.
+    """
+    fusions = FUSIONS_COMMUNES if fusions is None else fusions
+    df = df.copy()
+    for ancien, (nouveau, nom) in fusions.items():
+        lignes = df["code_commune"] == ancien
+        if not lignes.any():
+            continue
+        nb = int(lignes.sum())
+        df.loc[lignes, "code_commune"] = nouveau
+        df.loc[lignes, "nom_commune"] = nom
+        print(f"  → {nb} ventes {ancien} rattachées à {nouveau} ({nom})")
     return df
 
 

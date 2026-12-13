@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from unittest.mock import patch, MagicMock, ANY
 
-from donnees import nettoyer_df, telecharger
+from donnees import nettoyer_df, rattacher_communes_fusionnees, telecharger
 from analyse import calculer_prix_m2, top_10_communes
 
 
@@ -149,6 +149,43 @@ class TestNettoyerDf:
         df = pd.concat([df, parcelle], ignore_index=True)
         result = nettoyer_df(df)
         assert "75_M400" in result["id_unique"].values
+
+
+# ── Tests : rattachement des communes fusionnées ─────────────────────────────
+
+class TestRattacherCommunesFusionnees:
+    def test_ventes_93059_rattachees_a_saint_denis(self):
+        """Pierrefitte-sur-Seine (93059) est rattachée à Saint-Denis (93066)."""
+        df = pd.DataFrame({
+            "code_commune":  ["93059", "93059", "93066"],
+            "nom_commune":   ["Pierrefitte-sur-Seine", "Pierrefitte-sur-Seine",
+                              "Saint-Denis"],
+            "prix_m2":       [4000, 4200, 4100],
+        })
+        result = rattacher_communes_fusionnees(df)
+        assert "93059" not in set(result["code_commune"])
+        assert list(result["code_commune"]) == ["93066", "93066", "93066"]
+        assert set(result["nom_commune"]) == {"Saint-Denis"}
+        assert len(result) == 3
+
+    def test_autres_communes_inchangees(self):
+        """Les communes hors fusion ne sont pas modifiées."""
+        df = pd.DataFrame({
+            "code_commune":  ["75101", "93001"],
+            "nom_commune":   ["Paris 1er Arrondissement", "Aubervilliers"],
+        })
+        result = rattacher_communes_fusionnees(df)
+        pd.testing.assert_frame_equal(result, df)
+
+    def test_dataframe_origine_non_modifie(self):
+        """Le DataFrame d'origine n'est pas modifié en place."""
+        df = pd.DataFrame({
+            "code_commune": ["93059"],
+            "nom_commune":  ["Pierrefitte-sur-Seine"],
+        })
+        rattacher_communes_fusionnees(df)
+        assert df["code_commune"].iloc[0] == "93059"
+        assert df["nom_commune"].iloc[0] == "Pierrefitte-sur-Seine"
 
 
 # ── Tests : analyse (calculer_prix_m2) ───────────────────────────────────────

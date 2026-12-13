@@ -1,14 +1,16 @@
 """Point d'entrée : télécharge, nettoie, calcule et affiche le top 10."""
 
 import json
+import webbrowser
 
 from analyse import calculer_prix_m2, top_10_communes
 from carte import (
+    generer_page,
     stats_par_commune,
     telecharger_contours,
     traiter_contours,
 )
-from donnees import charger_et_nettoyer, telecharger
+from donnees import charger_et_nettoyer, rattacher_communes_fusionnees, telecharger
 
 
 def main():
@@ -18,6 +20,7 @@ def main():
     print("\n=== 2. Chargement et nettoyage ===")
     df = charger_et_nettoyer()
     print(f"  → {len(df)} ventes de logements conservées")
+    df = rattacher_communes_fusionnees(df)
 
     print("\n=== 3. Calcul du prix au m² ===")
     df = calculer_prix_m2(df)
@@ -48,6 +51,23 @@ def main():
         print(f"  → {type_bien} : {len(codes_avec_prix)} communes (≥10 ventes), "
               f"{len(codes_insuffisant)} communes (1-9 ventes), "
               f"{len(codes_sans_vente)} communes (aucune vente)")
+
+    # Communes présentes dans les ventes mais absentes des contours
+    codes_ventes = set(stats["code_commune"])
+    codes_absents = sorted(codes_ventes - codes_contours)
+    if codes_absents:
+        pluriel = "s" if len(codes_absents) > 1 else ""
+        print(f"  → {len(codes_absents)} code{pluriel} commune "
+              f"sans contour : {', '.join(codes_absents)}")
+    else:
+        print("  → Aucun code commune absent des contours")
+
+    print("\n=== 6. Génération de la carte interactive ===")
+    chemin_page = generer_page(geojson, stats)
+    taille_ko = chemin_page.stat().st_size / 1024
+    print(f"  → Page générée : {chemin_page} "
+          f"({format(taille_ko, ',.0f').replace(',', ' ')} Ko)")
+    webbrowser.open(chemin_page.resolve().as_uri())
 
 
 if __name__ == "__main__":
