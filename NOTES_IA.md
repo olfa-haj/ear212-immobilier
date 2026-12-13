@@ -36,7 +36,10 @@
   - Le code 93059, sans contour, était Pierrefitte-sur-Seine, qui a fusionné avec Saint-Denis (93066) le 1er janvier 2025 : ses ventes sont maintenant rattachées à Saint-Denis (3 tests ajoutés, 19 tests passent).
   - J'ai refusé deux demandes inutiles et coûteuses de l'agent : lire tout le code source de Leaflet, et lire le contenu de ma page, qui contient toutes les données des communes.
 
-  ## Étape 2, partie 3 : tests de la carte (13 décembre)
+## Étape 2, partie 3 : tests de la carte (13 décembre)
 - Vérification : en relançant la couverture sur tous les fichiers, Claude a montré que les 95 % annoncés étaient trompeurs, car l'outil ne mesurait que les fichiers importés par les tests. carte.py et main.py étaient à 0 %, et le total réel n'était que de 57 %.
 - Ce qu'il a fallu corriger : DeepSeek s'est bloqué une deuxième fois (il répétait « let me now write all the files » sans rien écrire). J'ai changé pour GPT-6 Luna, comme le recommande le cours quand DeepSeek bloque, et il a terminé en 1 min 30.
 - Ce qui a marché : GPT-6 Luna a ajouté un fichier .coveragerc pour mesurer tout le projet, des tests pour carte.py et un test de main.py avec des téléchargements simulés. Résultat : 26 tests réussis et 90 % de couverture réelle (analyse.py 100 %, carte.py 88 %, donnees.py 87 %, main.py 93 %).
+
+## Mise en ligne (13 décembre)
+- L'application est en ligne avec GitHub Pages : https://olfa-haj.github.io/ear212-immobilier/ (Settings → Pages → branche main, dossier /docs). En ligne, le fond OpenStreetMap s'affiche correctement, comme prévu.
