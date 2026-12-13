@@ -1,0 +1,52 @@
+"""Tests du flux principal avec téléchargements et navigateur simulés."""
+
+import builtins
+import io
+import json
+
+import pandas as pd
+
+import carte
+import main
+
+
+def test_main_genere_page_sans_io_externe(tmp_path, monkeypatch):
+    df = pd.DataFrame({
+        "code_commune": ["75001"] * 10,
+        "nom_commune": ["Paris 1er"] * 10,
+        "type_local": ["Appartement"] * 10,
+        "valeur_fonciere": [200_000] * 10,
+        "surface_reelle_bati": [50] * 10,
+    })
+    geojson = {"type": "FeatureCollection", "features": [{
+        "type": "Feature",
+        "properties": {"code": "75001"},
+        "geometry": {"type": "Polygon", "coordinates": [[
+            [2, 48], [2.1, 48], [2.1, 48.1], [2, 48.1], [2, 48]
+        ]]},
+    }]}
+    generated = tmp_path / "index.html"
+    real_open = builtins.open
+    opened_urls = []
+
+    monkeypatch.setattr(main, "telecharger", lambda: None)
+    monkeypatch.setattr(main, "charger_et_nettoyer", lambda: df.copy())
+    monkeypatch.setattr(main, "telecharger_contours", lambda: None)
+    monkeypatch.setattr(main, "generer_page", lambda contours, stats: carte.generer_page(
+        contours, stats, chemin_sortie=generated
+    ))
+    monkeypatch.setattr(main.webbrowser, "open", opened_urls.append)
+
+    def simulated_open(path, *args, **kwargs):
+        if path == "data/communes_idf.geojson":
+            return io.StringIO(json.dumps(geojson))
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "open", simulated_open)
+
+    main.main()
+
+    assert generated.exists()
+    assert "Paris 1er" in generated.read_text(encoding="utf-8")
+    assert len(opened_urls) == 1
+    assert opened_urls[0].startswith("file://")

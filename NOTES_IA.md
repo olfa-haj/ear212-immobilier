@@ -35,3 +35,8 @@
   - Le fond de carte OpenStreetMap affichait « Access blocked » : ses serveurs exigent un en-tête Referer, que le navigateur n'envoie pas pour une page ouverte depuis un fichier local. Un essai avec les fonds CARTO, proposé par Claude, a échoué (clé d'API exigée, ce que le cours déconseille). Solution retenue : pas de fond de carte en local, et le fond OpenStreetMap seulement quand la page est en ligne. L'agent l'a vérifié avec un petit serveur local : 6 tuiles sur 6 chargées, sans blocage.
   - Le code 93059, sans contour, était Pierrefitte-sur-Seine, qui a fusionné avec Saint-Denis (93066) le 1er janvier 2025 : ses ventes sont maintenant rattachées à Saint-Denis (3 tests ajoutés, 19 tests passent).
   - J'ai refusé deux demandes inutiles et coûteuses de l'agent : lire tout le code source de Leaflet, et lire le contenu de ma page, qui contient toutes les données des communes.
+
+  ## Étape 2, partie 3 : tests de la carte (13 décembre)
+- Vérification : en relançant la couverture sur tous les fichiers, Claude a montré que les 95 % annoncés étaient trompeurs, car l'outil ne mesurait que les fichiers importés par les tests. carte.py et main.py étaient à 0 %, et le total réel n'était que de 57 %.
+- Ce qu'il a fallu corriger : DeepSeek s'est bloqué une deuxième fois (il répétait « let me now write all the files » sans rien écrire). J'ai changé pour GPT-6 Luna, comme le recommande le cours quand DeepSeek bloque, et il a terminé en 1 min 30.
+- Ce qui a marché : GPT-6 Luna a ajouté un fichier .coveragerc pour mesurer tout le projet, des tests pour carte.py et un test de main.py avec des téléchargements simulés. Résultat : 26 tests réussis et 90 % de couverture réelle (analyse.py 100 %, carte.py 88 %, donnees.py 87 %, main.py 93 %).

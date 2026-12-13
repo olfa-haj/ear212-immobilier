@@ -421,7 +421,7 @@ rafraichir();
 """
 
 
-def generer_page(contours, stats):
+def generer_page(contours, stats, chemin_sortie=None):
     """Crée une page HTML autonome avec une carte Leaflet interactive.
 
     Les contours et les statistiques sont intégrés en JSON dans la page.
@@ -437,10 +437,13 @@ def generer_page(contours, stats):
         Statistiques par commune et type de bien (colonnes : code_commune,
         nom_commune, type_local, prix_median_m2, nb_ventes).
 
+    chemin_sortie : Path, optional
+        Chemin de sortie. Par défaut, ``docs/index.html``.
+
     Retour
     ------
     Path
-        Chemin du fichier HTML écrit (``docs/index.html``).
+        Chemin du fichier HTML écrit.
     """
     communes = _donnees_communes(stats)
     contours_alleges = _contours_alleges(contours)
@@ -455,8 +458,11 @@ def generer_page(contours, stats):
         )
     )
 
-    dossier_docs = DOSSIER_PROJET / "docs"
-    dossier_docs.mkdir(exist_ok=True)
-    chemin = dossier_docs / "index.html"
+    chemin = (
+        Path(chemin_sortie)
+        if chemin_sortie
+        else DOSSIER_PROJET / "docs" / "index.html"
+    )
+    chemin.parent.mkdir(parents=True, exist_ok=True)
     chemin.write_text(html, encoding="utf-8")
     return chemin
