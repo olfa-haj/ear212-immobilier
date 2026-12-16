@@ -60,3 +60,7 @@
 - Ce qui a marché : l'infobulle de chaque commune affiche maintenant trois informations : la méthode simple, l'estimation du modèle (calculée dans le navigateur avec les 4 coefficients exportés) et une fourchette « environ une vente sur deux » de ±15 %, tirée de l'erreur médiane mesurée sur le test. Les couleurs de la carte restent basées sur la méthode simple. Un test vérifie que la formule exportée donne le même résultat que scikit-learn.
 - Vérification sur la page : à Ivry-sur-Seine (4 822 €/m²), pour 50 m², le modèle estime 236 518 € contre 241 100 € avec la méthode simple (−2 %) ; pour 25 m², il estime 127 523 € contre 120 550 € (+6 %). C'est cohérent avec ce que le modèle a appris : les petites surfaces coûtent plus cher au m².
 - Mon choix : comme le modèle ne fait pas nettement mieux que la méthode simple, je l'utilise surtout pour donner une fourchette honnête plutôt qu'un chiffre unique.
+
+## Test à blanc (16 décembre)
+- J'ai cloné mon dépôt depuis GitHub dans un dossier vide (test-rendu) et suivi mon README à la lettre dans le Terminal du Mac : création de l'environnement, pip install -r requirements.txt, python main.py, puis pytest.
+- Résultat : le projet se lance sans erreur. Le programme a retéléchargé les données, affiché le même top 10 (Paris 6e et 7e en tête) et les mêmes résultats du modèle, puis généré la page. Les 30 tests passent.
