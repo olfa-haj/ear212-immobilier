@@ -52,6 +52,20 @@ def entrainer(train):
     return modele
 
 
+def exporter_parametres(modele, erreur_mediane_test):
+    """Prépare les coefficients et l'erreur du test pour la page web."""
+    return {
+        "coefficients": {
+            "constante": float(modele.intercept_),
+            **{
+                nom: float(coefficient)
+                for nom, coefficient in zip(FEATURES, modele.coef_)
+            },
+        },
+        "erreur_mediane_test_pct": float(erreur_mediane_test),
+    }
+
+
 def evaluer(modele, train, test):
     """Compare la médiane au m² à la régression, en entraînement et en test.
 

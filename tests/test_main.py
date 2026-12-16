@@ -34,8 +34,8 @@ def test_main_genere_page_sans_io_externe(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "telecharger", lambda: None)
     monkeypatch.setattr(main, "charger_et_nettoyer", lambda: df.copy())
     monkeypatch.setattr(main, "telecharger_contours", lambda: None)
-    monkeypatch.setattr(main, "generer_page", lambda contours, stats: carte.generer_page(
-        contours, stats, chemin_sortie=generated
+    monkeypatch.setattr(main, "generer_page", lambda contours, stats, parametres_modele: carte.generer_page(
+        contours, stats, parametres_modele, chemin_sortie=generated
     ))
     monkeypatch.setattr(main.webbrowser, "open", opened_urls.append)
 

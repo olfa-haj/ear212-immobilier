@@ -11,7 +11,7 @@ from carte import (
     traiter_contours,
 )
 from donnees import DATA_DIR, charger_et_nettoyer, rattacher_communes_fusionnees, telecharger
-from modele import FEATURES, entrainer, evaluer, preparer_donnees
+from modele import FEATURES, entrainer, evaluer, exporter_parametres, preparer_donnees
 
 
 def main():
@@ -64,15 +64,21 @@ def main():
         print("  → Aucun code commune absent des contours")
 
     print("\n=== 6. Génération de la carte interactive ===")
-    chemin_page = generer_page(geojson, stats)
+    train, test = preparer_donnees(df)
+    modele = entrainer(train)
+    erreurs = evaluer(modele, train, test)
+    erreur_test = erreurs.loc[
+        (erreurs["Méthode"] == "Modèle") & (erreurs["Jeu"] == "Test"),
+        "Erreur médiane (%)",
+    ].iloc[0]
+    parametres_modele = exporter_parametres(modele, erreur_test)
+    chemin_page = generer_page(geojson, stats, parametres_modele)
     taille_ko = chemin_page.stat().st_size / 1024
     print(f"  → Page générée : {chemin_page} "
           f"({format(taille_ko, ',.0f').replace(',', ' ')} Ko)")
     webbrowser.open(chemin_page.resolve().as_uri())
 
     print("\n=== 7. Modèle de prix ===")
-    train, test = preparer_donnees(df)
-    modele = entrainer(train)
     print(f"  → {len(train)} ventes d'entraînement, {len(test)} ventes de test")
     print("  Coefficients :")
     for feature, coefficient in zip(FEATURES, modele.coef_):

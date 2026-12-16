@@ -280,15 +280,16 @@ GABARIT_PAGE = """<!DOCTYPE html>
   </div>
 
   <p class="source">
-    Source : ventes DVF 2024, data.gouv.fr. L'estimation correspond au prix médian au m²
-    multiplié par la surface choisie : elle est purement indicative et ne remplace pas une
-    évaluation immobilière.
+    Le modèle de régression combine la surface, le type de bien et le prix médian au m²
+    de la commune. La fourchette indicative utilise l'erreur médiane mesurée sur le jeu de test.
+    Source : ventes DVF 2024, data.gouv.fr. Ces estimations ne remplacent pas une évaluation immobilière.
   </p>
 </main>
 
 <script>
 const COMMUNES = __DONNEES__;
 const CONTOURS = __CONTOURS__;
+const MODELE = __MODELE__;
 
 const formateur = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 
@@ -317,7 +318,22 @@ function statCommune(code) {
   if (!stat || stat.p === null || stat.p === undefined) {
     return { nom: commune.nom, prix: null, estime: null, ventes: stat ? stat.n : 0 };
   }
-  return { nom: commune.nom, prix: stat.p, estime: stat.p * choix.surface, ventes: stat.n };
+  const estimeSimple = stat.p * choix.surface;
+  const logPrixModele = MODELE.coefficients.constante
+  + MODELE.coefficients.log_surface * Math.log(choix.surface)
+  + MODELE.coefficients.maison * (choix.type === 'Maison' ? 1 : 0)
+  + MODELE.coefficients.log_prix_median_m2 * Math.log(stat.p);
+  const estimeModele = Math.exp(logPrixModele);
+  const marge = estimeModele * MODELE.erreur_mediane_test_pct / 100;
+  return {
+  nom: commune.nom,
+  prix: stat.p,
+  estime: estimeSimple,
+  estimeModele: estimeModele,
+  minimum: estimeModele - marge,
+  maximum: estimeModele + marge,
+  ventes: stat.n
+  };
 }
 
 function dansBudget(info) {
@@ -346,7 +362,10 @@ function contenuInfo(code) {
     lignes.push('Ventes : ' + formateur.format(info.ventes));
   } else {
     lignes.push('Prix médian : ' + euros(info.prix) + ' / m²');
-    lignes.push('Prix estimé : ' + euros(info.estime) + ' pour ' + formateur.format(choix.surface) + ' m²');
+    lignes.push('Méthode simple : ' + euros(info.estime));
+    lignes.push('Modèle (régression linéaire) : ' + euros(info.estimeModele));
+    lignes.push('Environ une vente sur deux se situe entre ' + euros(info.minimum)
+      + ' et ' + euros(info.maximum));
     lignes.push('Ventes : ' + formateur.format(info.ventes));
   }
   lignes.forEach(function (ligne) {
@@ -430,7 +449,7 @@ rafraichir();
 """
 
 
-def generer_page(contours, stats, chemin_sortie=None):
+def generer_page(contours, stats, parametres_modele, chemin_sortie=None):
     """Crée une page HTML autonome avec une carte Leaflet interactive.
 
     Les contours et les statistiques sont intégrés en JSON dans la page.
@@ -445,6 +464,8 @@ def generer_page(contours, stats, chemin_sortie=None):
     stats : DataFrame
         Statistiques par commune et type de bien (colonnes : code_commune,
         nom_commune, type_local, prix_median_m2, nb_ventes).
+    parametres_modele : dict, optional
+        Coefficients de la régression et erreur médiane en pourcentage sur le test.
 
     chemin_sortie : Path, optional
         Chemin de sortie. Par défaut, ``docs/index.html``.
@@ -465,6 +486,10 @@ def generer_page(contours, stats, chemin_sortie=None):
         ).replace(
             "__CONTOURS__",
             json.dumps(contours_alleges, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c"),
+        ).replace(
+            "__MODELE__",
+            json.dumps(parametres_modele, ensure_ascii=False, separators=(",", ":"))
             .replace("<", "\\u003c"),
         )
     )

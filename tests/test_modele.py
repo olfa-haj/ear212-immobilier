@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from modele import entrainer, evaluer, preparer_donnees
+from modele import entrainer, evaluer, exporter_parametres, preparer_donnees
 
 
 def _ventes(nb=50):
@@ -57,6 +57,25 @@ def test_predictions_et_erreurs():
             }
         )
     ).shape == (len(test),)
+
+    parametres = exporter_parametres(modele, 15.0)
+    coef = parametres["coefficients"]
+    index = test.index[0]
+    prix_modele = np.exp(
+        coef["constante"]
+        + coef["log_surface"] * np.log(test.loc[index, "surface_reelle_bati"])
+        + coef["maison"] * (test.loc[index, "type_local"] == "Maison")
+        + coef["log_prix_median_m2"] * np.log(test.loc[index, "prix_median_m2"])
+    )
+    prix_sklearn = np.exp(modele.predict(
+        pd.DataFrame({
+            "log_surface": [np.log(test.loc[index, "surface_reelle_bati"])],
+            "maison": [int(test.loc[index, "type_local"] == "Maison")],
+            "log_prix_median_m2": [np.log(test.loc[index, "prix_median_m2"])],
+        })
+    )[0])
+    assert np.isclose(prix_modele, prix_sklearn)
+    assert parametres["erreur_mediane_test_pct"] == 15.0
 
     erreurs = evaluer(modele, train, test)
     assert len(erreurs) == 4

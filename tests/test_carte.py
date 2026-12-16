@@ -98,13 +98,29 @@ def test_donnees_communes_et_generer_page(tmp_path):
     stats_malveillantes = _stats().copy()
     stats_malveillantes.loc[0, "nom_commune"] = "</script><script>alert(1)</script>"
     contours = {"type": "FeatureCollection", "features": [_feature("75001")]}
-    page = carte.generer_page(contours, stats_malveillantes, chemin_sortie=destination)
+    parametres_modele = {
+        "coefficients": {
+            "constante": 0.5,
+            "log_surface": 0.9,
+            "maison": 0.1,
+            "log_prix_median_m2": 0.95,
+        },
+        "erreur_mediane_test_pct": 15.0,
+    }
+    page = carte.generer_page(
+        contours, stats_malveillantes, parametres_modele, chemin_sortie=destination
+    )
     html = page.read_text(encoding="utf-8")
 
     assert page == destination
     assert "Prix immobiliers en Île-de-France — 2024" in html
     assert '"75001":{"nom":"\\u003c/script>\\u003cscript>alert(1)\\u003c/script>"' in html
     assert '"Appartement":{"p":2500,"n":10}' in html
+    assert 'const MODELE = {"coefficients":{"constante":0.5,"log_surface":0.9,"maison":0.1,"log_prix_median_m2":0.95},"erreur_mediane_test_pct":15.0};' in html
+    assert "Méthode simple : ' + euros(info.estime)" in html
+    assert "Modèle (régression linéaire) : ' + euros(info.estimeModele)" in html
+    assert "Environ une vente sur deux se situe entre" in html
+    assert "combine la surface, le type de bien et le prix médian au m²" in html
     assert "document.createTextNode(ligne)" in html
     assert "titre.textContent = info.nom" in html
     assert "if (location.protocol !== 'file:')" in html
