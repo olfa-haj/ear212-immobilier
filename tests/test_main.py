@@ -26,6 +26,8 @@ def test_main_genere_page_sans_io_externe(tmp_path, monkeypatch):
         ]]},
     }]}
     generated = tmp_path / "index.html"
+    data_dir = tmp_path / "data"
+    monkeypatch.setattr(main, "DATA_DIR", data_dir)
     real_open = builtins.open
     opened_urls = []
 
@@ -38,7 +40,7 @@ def test_main_genere_page_sans_io_externe(tmp_path, monkeypatch):
     monkeypatch.setattr(main.webbrowser, "open", opened_urls.append)
 
     def simulated_open(path, *args, **kwargs):
-        if path == "data/communes_idf.geojson":
+        if path == main.DATA_DIR / "communes_idf.geojson":
             return io.StringIO(json.dumps(geojson))
         return real_open(path, *args, **kwargs)
 

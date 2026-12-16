@@ -10,7 +10,7 @@ from carte import (
     telecharger_contours,
     traiter_contours,
 )
-from donnees import charger_et_nettoyer, rattacher_communes_fusionnees, telecharger
+from donnees import DATA_DIR, charger_et_nettoyer, rattacher_communes_fusionnees, telecharger
 
 
 def main():
@@ -33,7 +33,7 @@ def main():
     print("\n=== 5. Préparation des données cartographiques ===")
     telecharger_contours()
 
-    with open("data/communes_idf.geojson", encoding="utf-8") as f:
+    with open(DATA_DIR / "communes_idf.geojson", encoding="utf-8") as f:
         geojson = json.load(f)
     geojson = traiter_contours(geojson)
     nb_communes = len(geojson["features"])

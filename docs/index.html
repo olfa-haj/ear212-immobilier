@@ -140,8 +140,12 @@ function styleCommune(feature) {
 
 function contenuInfo(code) {
   const info = statCommune(code);
-  if (info === null) return 'Commune non référencée';
-  const lignes = ['<strong>' + info.nom + '</strong>'];
+  if (info === null) return document.createTextNode('Commune non référencée');
+  const contenu = document.createElement('div');
+  const titre = document.createElement('strong');
+  titre.textContent = info.nom;
+  contenu.appendChild(titre);
+  const lignes = [];
   if (info.prix === null) {
     lignes.push('Données insuffisantes pour ce type de bien');
     lignes.push('Ventes : ' + formateur.format(info.ventes));
@@ -150,7 +154,11 @@ function contenuInfo(code) {
     lignes.push('Prix estimé : ' + euros(info.estime) + ' pour ' + formateur.format(choix.surface) + ' m²');
     lignes.push('Ventes : ' + formateur.format(info.ventes));
   }
-  return lignes.join('<br>');
+  lignes.forEach(function (ligne) {
+    contenu.appendChild(document.createElement('br'));
+    contenu.appendChild(document.createTextNode(ligne));
+  });
+  return contenu;
 }
 
 const couche = L.geoJSON(CONTOURS, {

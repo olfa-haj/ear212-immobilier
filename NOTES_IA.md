@@ -43,3 +43,9 @@
 
 ## Mise en ligne (13 décembre)
 - L'application est en ligne avec GitHub Pages : https://olfa-haj.github.io/ear212-immobilier/ (Settings → Pages → branche main, dossier /docs). En ligne, le fond OpenStreetMap s'affiche correctement, comme prévu.
+
+## Code review (16 décembre)
+- Relecture par un autre modèle : comme le recommande le cours, j'ai demandé à GPT-6 Luna une code review (bugs, cas limites, sécurité, consignes du rendu), en lui demandant de lister les problèmes sans rien modifier. Il en a trouvé 4.
+- Points corrigés, avec des tests : (1) les données et les noms de communes insérés dans la page n'étaient pas échappés, ce qui aurait pu permettre d'injecter du code ; (2) main.py ouvrait le fichier des contours avec un chemin qui dépendait du dossier d'où l'on lance le programme (Claude avait repéré le même problème de son côté) ; (4) telecharger_contours() ne créait pas le dossier data/ s'il n'existait pas.
+- Point refusé : (3) GPT-6 Luna proposait de ne plus envoyer docs/index.html sur GitHub. J'ai refusé, car c'est la page publiée sur GitHub Pages et sa taille (2 Mo) est raisonnable.
+- Résultat : 27 tests réussis, couverture totale de 94 %, page régénérée.

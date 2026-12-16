@@ -26,6 +26,7 @@ def telecharger_contours():
 
     Écriture atomique : fichier temporaire puis renommage.
     """
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     chemin = DATA_DIR / "communes_idf.geojson"
     if chemin.exists():
         print("  Contours déjà présents")
@@ -334,8 +335,12 @@ function styleCommune(feature) {
 
 function contenuInfo(code) {
   const info = statCommune(code);
-  if (info === null) return 'Commune non référencée';
-  const lignes = ['<strong>' + info.nom + '</strong>'];
+  if (info === null) return document.createTextNode('Commune non référencée');
+  const contenu = document.createElement('div');
+  const titre = document.createElement('strong');
+  titre.textContent = info.nom;
+  contenu.appendChild(titre);
+  const lignes = [];
   if (info.prix === null) {
     lignes.push('Données insuffisantes pour ce type de bien');
     lignes.push('Ventes : ' + formateur.format(info.ventes));
@@ -344,7 +349,11 @@ function contenuInfo(code) {
     lignes.push('Prix estimé : ' + euros(info.estime) + ' pour ' + formateur.format(choix.surface) + ' m²');
     lignes.push('Ventes : ' + formateur.format(info.ventes));
   }
-  return lignes.join('<br>');
+  lignes.forEach(function (ligne) {
+    contenu.appendChild(document.createElement('br'));
+    contenu.appendChild(document.createTextNode(ligne));
+  });
+  return contenu;
 }
 
 const couche = L.geoJSON(CONTOURS, {
@@ -451,10 +460,12 @@ def generer_page(contours, stats, chemin_sortie=None):
     html = (
         GABARIT_PAGE.replace(
             "__DONNEES__",
-            json.dumps(communes, ensure_ascii=False, separators=(",", ":")),
+            json.dumps(communes, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c"),
         ).replace(
             "__CONTOURS__",
-            json.dumps(contours_alleges, ensure_ascii=False, separators=(",", ":")),
+            json.dumps(contours_alleges, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c"),
         )
     )
 

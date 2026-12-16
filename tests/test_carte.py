@@ -1,5 +1,7 @@
 """Tests des fonctions de préparation de la carte, sans accès réseau."""
 
+from unittest.mock import MagicMock
+
 import pandas as pd
 
 import carte
@@ -93,16 +95,32 @@ def test_donnees_communes_et_generer_page(tmp_path):
     assert communes["75002"]["types"]["Maison"] == {"p": None, "n": 4}
 
     destination = tmp_path / "sous-dossier" / "carte.html"
+    stats_malveillantes = _stats().copy()
+    stats_malveillantes.loc[0, "nom_commune"] = "</script><script>alert(1)</script>"
     contours = {"type": "FeatureCollection", "features": [_feature("75001")]}
-    page = carte.generer_page(contours, _stats(), chemin_sortie=destination)
+    page = carte.generer_page(contours, stats_malveillantes, chemin_sortie=destination)
     html = page.read_text(encoding="utf-8")
 
     assert page == destination
     assert "Prix immobiliers en Île-de-France — 2024" in html
-    assert '"75001":{"nom":"Paris 1er"' in html
+    assert '"75001":{"nom":"\\u003c/script>\\u003cscript>alert(1)\\u003c/script>"' in html
     assert '"Appartement":{"p":2500,"n":10}' in html
+    assert "document.createTextNode(ligne)" in html
+    assert "titre.textContent = info.nom" in html
     assert "if (location.protocol !== 'file:')" in html
     assert "tile.openstreetmap.org" in html
+
+
+def test_telecharger_contours_cree_data_dir(tmp_path, monkeypatch):
+    data_dir = tmp_path / "absent" / "data"
+    response = MagicMock()
+    response.iter_content.return_value = [b"{}"]
+    monkeypatch.setattr(carte, "DATA_DIR", data_dir)
+    monkeypatch.setattr(carte.requests, "get", lambda *args, **kwargs: response)
+
+    carte.telecharger_contours()
+
+    assert (data_dir / "communes_idf.geojson").read_bytes() == b"{}"
 
 
 def test_telecharger_contours_ne_telecharge_pas_fichier_present(tmp_path, monkeypatch):
