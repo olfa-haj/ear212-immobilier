@@ -11,6 +11,7 @@ from carte import (
     traiter_contours,
 )
 from donnees import DATA_DIR, charger_et_nettoyer, rattacher_communes_fusionnees, telecharger
+from modele import FEATURES, entrainer, evaluer, preparer_donnees
 
 
 def main():
@@ -68,6 +69,20 @@ def main():
     print(f"  → Page générée : {chemin_page} "
           f"({format(taille_ko, ',.0f').replace(',', ' ')} Ko)")
     webbrowser.open(chemin_page.resolve().as_uri())
+
+    print("\n=== 7. Modèle de prix ===")
+    train, test = preparer_donnees(df)
+    modele = entrainer(train)
+    print(f"  → {len(train)} ventes d'entraînement, {len(test)} ventes de test")
+    print("  Coefficients :")
+    for feature, coefficient in zip(FEATURES, modele.coef_):
+        print(f"    {feature} : {coefficient:.4f}")
+    print(f"    constante : {modele.intercept_:.4f}")
+    print("\n  Erreurs de prédiction :")
+    print(evaluer(modele, train, test).to_string(index=False, formatters={
+        "Erreur absolue moyenne (€)": lambda valeur: f"{valeur:,.0f} €".replace(",", " "),
+        "Erreur médiane (%)": lambda valeur: f"{valeur:.1f} %",
+    }))
 
 
 if __name__ == "__main__":

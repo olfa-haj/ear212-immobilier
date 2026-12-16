@@ -12,11 +12,11 @@ import main
 
 def test_main_genere_page_sans_io_externe(tmp_path, monkeypatch):
     df = pd.DataFrame({
-        "code_commune": ["75001"] * 10,
-        "nom_commune": ["Paris 1er"] * 10,
-        "type_local": ["Appartement"] * 10,
-        "valeur_fonciere": [200_000] * 10,
-        "surface_reelle_bati": [50] * 10,
+        "code_commune": ["75001"] * 50,
+        "nom_commune": ["Paris 1er"] * 50,
+        "type_local": ["Appartement"] * 50,
+        "valeur_fonciere": [200_000 + i * 1_000 for i in range(50)],
+        "surface_reelle_bati": [50 + i for i in range(50)],
     })
     geojson = {"type": "FeatureCollection", "features": [{
         "type": "Feature",
